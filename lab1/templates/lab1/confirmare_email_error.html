@@ -1,0 +1,18 @@
+{% extends 'lab1/baza.html' %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body text-center">
+                    <i class="fas fa-times-circle text-danger" style="font-size: 4rem;"></i>
+                    <h2 class="mt-3">Link Invalid</h2>
+                    <p>Ne pare rău, dar linkul de confirmare este invalid sau a expirat.</p>
+                    <a href="{% url 'register' %}" class="btn btn-primary mt-3">Înregistrare Nouă</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

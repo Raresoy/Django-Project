@@ -1,0 +1,18 @@
+{% extends "lab1/baza.html" %}
+
+{% block title %}Contact{% endblock %}
+
+{% block content %}
+<h2>Formular de contact</h2>
+
+<form method="post">
+    {% csrf_token %}
+    {% if form.errors %}
+    <div style="color:red;">
+        {{ form.errors }}
+    </div>
+    {% endif %}
+    {{ form.as_p }}
+    <button type="submit">Trimite</button>
+</form>
+{% endblock %}

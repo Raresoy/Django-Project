@@ -1,0 +1,63 @@
+{% extends 'lab1/baza_forms.html' %}
+
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-body p-5">
+                <h2 class="text-center mb-4">🔐 Autentificare</h2>
+                <p class="text-center text-muted mb-4">Bine ai revenit!</p>
+                
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        {{ form.username.label_tag }}
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                            <div class="text-danger small">{{ form.username.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.password.label_tag }}
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <div class="text-danger small">{{ form.password.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Remember Me Checkbox -->
+                    <div class="mb-4">
+                        <div class="form-check">
+                            {{ form.remember_me }}
+                            {{ form.remember_me.label_tag }}
+                        </div>
+                        <small class="text-muted">
+                            Bifează pentru a rămâne autentificat 24 de ore
+                        </small>
+                    </div>
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            🚀 Intră în cont
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p>Nu ai cont? <a href="{% url 'register' %}">Înregistrează-te aici</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,142 @@
+{% extends 'lab1/baza_forms.html' %}
+
+{% block title %}Înregistrare{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-5">
+                <h2 class="text-center mb-4">📝 Creare Cont Nou</h2>
+                <p class="text-center text-muted mb-4">Completează formularul pentru a-ți crea un cont</p>
+                
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    
+                    <!-- Date de autentificare -->
+                    <h5 class="mb-3 text-primary">🔐 Date de autentificare</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.username.label_tag }}
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                                <div class="text-danger small">{{ form.username.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">{{ form.username.help_text }}</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.email.label_tag }}
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small">{{ form.email.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.password1.label_tag }}
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}
+                                <div class="text-danger small">{{ form.password1.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">{{ form.password1.help_text }}</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.password2.label_tag }}
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}
+                                <div class="text-danger small">{{ form.password2.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Date personale -->
+                    <h5 class="mb-3 text-primary mt-4">👤 Date personale</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.first_name.label_tag }}
+                            {{ form.first_name }}
+                            {% if form.first_name.errors %}
+                                <div class="text-danger small">{{ form.first_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.last_name.label_tag }}
+                            {{ form.last_name }}
+                            {% if form.last_name.errors %}
+                                <div class="text-danger small">{{ form.last_name.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.gen.label_tag }}
+                            {{ form.gen }}
+                            {% if form.gen.errors %}
+                                <div class="text-danger small">{{ form.gen.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Contact și adresă -->
+                    <h5 class="mb-3 text-primary mt-4">📍 Contact și adresă</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.telefon.label_tag }}
+                            {{ form.telefon }}
+                            {% if form.telefon.errors %}
+                                <div class="text-danger small">{{ form.telefon.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">Format: 07XXXXXXXX</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.tara.label_tag }}
+                            {{ form.tara }}
+                            {% if form.tara.errors %}
+                                <div class="text-danger small">{{ form.tara.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form.judet.label_tag }}
+                            {{ form.judet }}
+                            {% if form.judet.errors %}
+                                <div class="text-danger small">{{ form.judet.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.strada.label_tag }}
+                            {{ form.strada }}
+                            {% if form.strada.errors %}
+                                <div class="text-danger small">{{ form.strada.errors }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Erori generale -->
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <!-- Butoane -->
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            ✨ Creează cont
+                        </button>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p>Ai deja cont? <a href="{% url 'login' %}">Autentifică-te aici</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

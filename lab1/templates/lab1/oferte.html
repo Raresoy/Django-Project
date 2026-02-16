@@ -1,0 +1,238 @@
+{% extends 'lab1/baza.html' %}
+{% load static %}
+
+{% block title %}Sistem Oferte Email - READ{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">
+        <i class="fas fa-envelope"></i> Sistem de Oferte cu Email
+    </h1>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    <div class="row">
+        <!-- Formular Creare Ofertă -->
+        <div class="col-md-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-plus-circle"></i> Creare Ofertă Nouă
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Nume Ofertă -->
+                        <div class="mb-3">
+                            <label for="{{ form.nume.id_for_label }}" class="form-label">
+                                <i class="fas fa-tag"></i> {{ form.nume.label }}
+                            </label>
+                            {{ form.nume }}
+                            {% if form.nume.errors %}
+                                <div class="text-danger small">{{ form.nume.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Subiect Email -->
+                        <div class="mb-3">
+                            <label for="{{ form.subiect.id_for_label }}" class="form-label">
+                                <i class="fas fa-heading"></i> {{ form.subiect.label }}
+                            </label>
+                            {{ form.subiect }}
+                            {% if form.subiect.errors %}
+                                <div class="text-danger small">{{ form.subiect.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Mesaj -->
+                        <div class="mb-3">
+                            <label for="{{ form.mesaj.id_for_label }}" class="form-label">
+                                <i class="fas fa-comment-dots"></i> {{ form.mesaj.label }}
+                            </label>
+                            {{ form.mesaj }}
+                            {% if form.mesaj.errors %}
+                                <div class="text-danger small">{{ form.mesaj.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                {{ form.mesaj.help_text }}
+                            </small>
+                        </div>
+                        
+                        <div class="row">
+                            <!-- Reducere -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.reducere.id_for_label }}" class="form-label">
+                                    <i class="fas fa-percent"></i> {{ form.reducere.label }}
+                                </label>
+                                {{ form.reducere }}
+                                {% if form.reducere.errors %}
+                                    <div class="text-danger small">{{ form.reducere.errors }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Data Încheierii -->
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.data_incheiere.id_for_label }}" class="form-label">
+                                    <i class="fas fa-calendar-alt"></i> {{ form.data_incheiere.label }}
+                                </label>
+                                {{ form.data_incheiere }}
+                                {% if form.data_incheiere.errors %}
+                                    <div class="text-danger small">{{ form.data_incheiere.errors }}</div>
+                                {% endif %}
+                                <small class="form-text text-muted">
+                                    {{ form.data_incheiere.help_text }}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <!-- Cod Promoțional -->
+                        <div class="mb-3">
+                            <label for="{{ form.cod_promotional.id_for_label }}" class="form-label">
+                                <i class="fas fa-barcode"></i> {{ form.cod_promotional.label }}
+                            </label>
+                            {{ form.cod_promotional }}
+                            {% if form.cod_promotional.errors %}
+                                <div class="text-danger small">{{ form.cod_promotional.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">{{ form.cod_promotional.help_text }}</small>
+                        </div>
+                        
+                        <!-- Categorii -->
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <i class="fas fa-list"></i> {{ form.categorii.label }}
+                            </label>
+                            <div class="border rounded p-3 bg-light">
+                                {% for checkbox in form.categorii %}
+                                    <div class="form-check">
+                                        {{ checkbox.tag }}
+                                        <label class="form-check-label" for="{{ checkbox.id_for_label }}">
+                                            {{ checkbox.choice_label }}
+                                        </label>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                            {% if form.categorii.errors %}
+                                <div class="text-danger small">{{ form.categorii.errors }}</div>
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                {{ form.categorii.help_text }}
+                            </small>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Notă:</strong> Vor fi notificați doar utilizatorii cu email confirmat 
+                            care au vizualizat minim <strong>2 produse</strong> (K=2) din categoriile selectate.
+                            Sistemul păstrează ultimele <strong>5 vizualizări</strong> (N=5) per utilizator.
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-paper-plane"></i> Creează și Trimite Oferta
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Istoric Oferte -->
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history"></i> Istoric Oferte
+                    </h5>
+                </div>
+                <div class="card-body" style="max-height: 700px; overflow-y: auto;">
+                    {% if oferte_list %}
+                        {% for oferta in oferte_list %}
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-tag"></i> {{ oferta.nume }}
+                                    </h6>
+                                    <p class="card-text mb-1">
+                                        <small>
+                                            <strong>Cod:</strong> <code>{{ oferta.cod_promotional }}</code><br>
+                                            <strong>Discount:</strong> {{ oferta.reducere }}%<br>
+                                            <strong>Creat:</strong> {{ oferta.data_incepere|date:"d.m.Y" }}<br>
+                                            <strong>Expiră:</strong> {{ oferta.data_incheiere|date:"d.m.Y" }}
+                                        </small>
+                                    </p>
+                                    
+                                    <!-- Categorii -->
+                                    <div class="mt-2 mb-2">
+                                        <strong class="small">Categorii:</strong><br>
+                                        {% for categorie in oferta.categorii.all %}
+                                            <span class="badge me-1" style="background-color: {{ categorie.culoare }}">
+                                                <i class="fas {{ categorie.icon }}"></i> {{ categorie.nume }}
+                                            </span>
+                                        {% endfor %}
+                                    </div>
+                                    
+                                    <!-- Statistici Emailuri -->
+                                    <div class="mt-2">
+                                        <small class="text-muted">
+                                            <i class="fas fa-envelope"></i> 
+                                            {{ oferta.trimiteri.count }} email{% if oferta.trimiteri.count != 1 %}uri{% endif %} trimis{% if oferta.trimiteri.count != 1 %}e{% endif %}
+                                        </small>
+                                    </div>
+                                    
+                                    <!-- Status -->
+                                    {% if oferta.este_valabila %}
+                                        <span class="badge bg-success mt-2">
+                                            <i class="fas fa-check-circle"></i> Activă
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-secondary mt-2">
+                                            <i class="fas fa-times-circle"></i> Expirată
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                            <p>Nicio ofertă creată încă</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Setare dată minimă pentru data_incheiere (în viitor)
+document.addEventListener('DOMContentLoaded', function() {
+    const dataInput = document.getElementById('{{ form.data_incheiere.id_for_label }}');
+    if (dataInput) {
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        const minDate = tomorrow.toISOString().split('T')[0];
+        dataInput.min = minDate;
+        
+        // Setare implicit 7 zile în viitor
+        if (!dataInput.value) {
+            const sapteSaptamani = new Date(today);
+            sapteSaptamani.setDate(sapteSaptamani.getDate() + 7);
+            dataInput.value = sapteSaptamani.toISOString().split('T')[0];
+        }
+    }
+});
+</script>
+{% endblock %}

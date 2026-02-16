@@ -1,0 +1,15 @@
+{
+    "nume": "A",
+    "prenume": "Dsad",
+    "CNP": "5050505305023",
+    "email": "antonierares@gmail.com",
+    "tip_mesaj": "reclamatie",
+    "subiect": "Dasdsa",
+    "min_zile": 2,
+    "mesaj": "asdasdasd dasda dsa dsa da A",
+    "varsta": "20 ani si 11 luni",
+    "urgent": true,
+    "ip_address": "127.0.0.1",
+    "data_sosire": "2026-01-13 10:43:03",
+    "timestamp": 1768300983
+}

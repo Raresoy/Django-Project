@@ -1,0 +1,118 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>{% block title %}Titlu default{% endblock %}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        nav {
+            background: #333;
+            padding: 10px;
+        }
+
+        nav a, nav span {
+            color: white;
+            margin-right: 15px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background-color: #f9f9f9;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
+            z-index: 1;
+        }
+
+        .dropdown-content a {
+            color: black;
+            padding: 10px 14px;
+            text-decoration: none;
+            display: block;
+        }
+
+        .dropdown-content a:hover {
+            background: #eee;
+        }
+
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+
+        main {
+            padding: 20px;
+        }
+
+        .messages {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <nav>
+        <a href="{% url 'index' %}">Home</a>
+        <a href="{% url 'lista_carti' %}">Toate Cărțile</a>
+
+        {% if categorii_list %}
+            <div class="dropdown">
+                <span>Categorii</span>
+                <div class="dropdown-content">
+                    {% for categorie in categorii_list %}
+                        <a href="{% url 'categorii' nume_categorie=categorie.nume %}">
+                            {{ categorie.nume }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+
+        <a href="{% url 'contact' %}">Contact</a>
+        <a href="{% url 'log' %}">Log</a>
+    </nav>
+
+    <main>
+
+        {% block messages %}
+        {% if mesaj_salvat %}
+            <div class="messages success">
+                {{ mesaj_salvat }}
+            </div>
+        {% endif %}
+        {% endblock %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+</body>
+</html>

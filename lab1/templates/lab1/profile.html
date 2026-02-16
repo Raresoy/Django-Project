@@ -1,0 +1,54 @@
+{% extends 'lab1/baza_forms.html' %}
+
+{% block title %}Profil{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-5">
+                <h2 class="text-center mb-4">👤 Profilul Meu</h2>
+                <p class="text-center text-muted mb-4">Bine ai venit, {{ user.username }}!</p>
+
+                <!-- Datele din sesiune -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="text-primary mb-3">🔐 Date de autentificare</h5>
+                        <p><strong>Username:</strong> {{ user_data.username }}</p>
+                        <p><strong>Email:</strong> {{ user_data.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-primary mb-3">👤 Date personale</h5>
+                        <p><strong>Nume complet:</strong> {{ user_data.first_name }} {{ user_data.last_name }}</p>
+                        <p><strong>Gen:</strong> {{ user_data.gen }}</p>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="text-primary mb-3">📍 Contact și adresă</h5>
+                        <p><strong>Telefon:</strong> {{ user_data.telefon }}</p>
+                        <p><strong>Țara:</strong> {{ user_data.tara }}</p>
+                        <p><strong>Județ:</strong> {{ user_data.judet }}</p>
+                        <p><strong>Strada:</strong> {{ user_data.strada }}</p>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Acțiuni -->
+                <div class="d-grid gap-2">
+                    <a href="{% url 'change_password' %}" class="btn btn-outline-primary">
+                        🔑 Schimbă parola
+                    </a>
+                    <a href="{% url 'logout' %}" class="btn btn-outline-danger">
+                        🚪 Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Lista Cărți - READ{% endblock %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1.2rem 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        nav {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        nav h1 {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2.5rem;
+            align-items: center;
+        }
+        
+        nav a {
+            color: #2d3748;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+        
+        nav a:hover::after {
+            width: 100%;
+        }
+        
+        .dropdown {
+            position: relative;
+        }
+        
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            background: white;
+            min-width: 220px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+            z-index: 1;
+            border-radius: 12px;
+            margin-top: 15px;
+            padding: 8px;
+            animation: fadeIn 0.2s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .dropdown-content a {
+            color: #2d3748;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+        
+        .dropdown-content a::after {
+            display: none;
+        }
+        
+        .dropdown-content a:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .dropdown:hover .dropdown-content {
+            display: block;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 40px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 2rem;
+            padding: 0.8rem 1.5rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            font-weight: 600;
+            border: 2px solid transparent;
+        }
+        
+        .back-link:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .header-section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .header-section h2 {
+            color: #2d3748;
+            margin-bottom: 1rem;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .header-section p {
+            color: #718096;
+            font-size: 1.1rem;
+        }
+        
+        .sort-controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            align-items: center;
+        }
+        
+        .sort-controls a {
+            padding: 0.7rem 1.5rem;
+            background: white;
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            border: 2px solid #667eea;
+        }
+        
+        .sort-controls a:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .sort-controls a.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .filter-form {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #2d3748;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 0.7rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            outline: none;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .form-actions button {
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .form-actions button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .form-actions .reset-btn {
+            padding: 0.8rem 2rem;
+            background: white;
+            color: #e53e3e;
+            border: 2px solid #e53e3e;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .form-actions .reset-btn:hover {
+            background: #e53e3e;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(229, 62, 62, 0.3);
+        }
+        
+        .carti-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .carte-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.4s ease;
+        }
+        
+        .carte-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+        }
+        
+        .carte-card img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+        
+        .carte-card:hover img {
+            transform: scale(1.05);
+        }
+        
+        .carte-card-body {
+            padding: 1.8rem;
+        }
+        
+        .carte-card h3 {
+            color: #2d3748;
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+        
+        .carte-card h3 a {
+            color: #2d3748;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .carte-card h3 a:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .carte-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+        
+        .carte-info-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+        }
+        
+        .label {
+            font-weight: 600;
+            color: #718096;
+            font-size: 0.9rem;
+        }
+        
+        .pret {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .categorie {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .stoc {
+            display: inline-block;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .stoc.disponibil {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+        }
+        
+        .stoc.limitat {
+            background: linear-gradient(135deg, #ecc94b 0%, #d69e2e 100%);
+            color: white;
+        }
+        
+        .stoc.epuizat {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+        
+        .pagination a, .pagination span {
+            padding: 0.7rem 1.3rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            color: #2d3748;
+            text-decoration: none;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+        
+        .pagination a:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .pagination .current {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .no-image {
+            background: linear-gradient(135deg, #e2e8f0 0%, #cbd5e0 100%);
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #718096;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .error-messages {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 20px rgba(229, 62, 62, 0.3);
+        }
+
+        .error-message {
+            margin: 0.5rem 0;
+            font-weight: 600;
+        }
+
+        .warning-message {
+            background: linear-gradient(135deg, #ecc94b 0%, #d69e2e 100%);
+            color: #744210;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 5px 20px rgba(236, 201, 75, 0.3);
+        }
+
+        .warning-message p {
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .stat-text strong {
+            display: block;
+            font-size: 1.5rem;
+            color: #2d3748;
+        }
+        
+        .stat-text span {
+            color: #718096;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 20px;
+            }
+            
+            nav {
+                padding: 0 20px;
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 1.5rem;
+            }
+            
+            .carti-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        {% block extra_styles %}{% endblock %}
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <h1>📚 READ</h1>
+            <ul>
+                <li><a href="{% url 'index' %}">Acasă</a></li>
+                <li><a href="{% url 'lista_carti' %}">Cărți</a></li>
+                <li class="dropdown">
+                    <a href="#">Categorii ▼</a>
+                    <div class="dropdown-content">
+                        {% for categorie in categorii_list %}
+                            <a href="{% url 'categorii' categorie.nume %}">{{ categorie.nume }}</a>
+                        {% endfor %}
+                    </div>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        {% block back_link %}{% endblock %}
+
+        {% block header_section %}
+        <div class="header-section">
+            <h2>📖 Lista Cărților</h2>
+            <p>Total cărți: {{ page_obj.paginator.count }} | Pagina {{ page_obj.number }} din {{ page_obj.paginator.num_pages }}</p>
+            
+            <div class="sort-controls">
+                <span class="label">Sortare:</span>
+                <a href="{% url 'lista_carti' %}?sort=a" class="{% if sort_param == 'a' %}active{% endif %}">
+                    ↑ A-Z
+                </a>
+                <a href="{% url 'lista_carti' %}?sort=d" class="{% if sort_param == 'd' %}active{% endif %}">
+                    ↓ Z-A
+                </a>
+            </div>
+        </div>
+        {% endblock %}
+
+        {% block filter_form %}
+        <form method="get" class="filter-form">
+            {% csrf_token %}
+            {{ form.item_pe_pag_initial }}
+            <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const initial = document.getElementById('id_item_pe_pag').value;
+                document.getElementById('id_item_pe_pag_initial').value = initial;
+            });
+
+            function confirmReset(event) {
+                if (!confirm('Ești sigur că vrei să resetezi toate filtrele? Această acțiune va șterge toate filtrele aplicate.')) {
+                    event.preventDefault();
+                }
+            }
+            </script>
+            {% if form.non_field_errors %}
+                <div class="error-messages">
+                    {% for error in form.non_field_errors %}
+                        <p class="error-message">❌ {{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="id_titlu">🔍 Titlu</label>
+                    {{ form.titlu }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_pret_min">💰 Preț minim</label>
+                    {{ form.pret_min }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_pret_max">💰 Preț maxim</label>
+                    {{ form.pret_max }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_stoc">📦 Stoc</label>
+                    {{ form.stoc }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_id_editura">🏢 Editura</label>
+                    {{ form.id_editura }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_id_categorie">📂 Categorie</label>
+                    {{ form.id_categorie }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_autori">✍️ Autor</label>
+                    {{ form.autori }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_data_min">📅 Data adăugării de la</label>
+                    {{ form.data_min }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_data_max">📅 Data adăugării până la</label>
+                    {{ form.data_max }}
+                </div>
+
+                <div class="form-group">
+                    <label for="id_item_pe_pag"> 📄 Produse pe pagină</label>
+                    {{ form.item_pe_pag }}
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit">✨ Aplică filtre</button>
+                <a href="{% block reset_url %}{% url 'lista_carti' %}{% endblock %}" class="reset-btn" onclick="confirmReset(event)">🔄 Resetează</a>
+            </div>
+        </form>
+        {% endblock %}
+
+        {% if schimbare_paginare %}
+            <div class="warning-message">
+                <p>⚠️ <strong>Atenție!</strong> În urma repaginării, este posibil să fi sărit peste unele produse sau să le revedeți pe cele deja vizualizate.</p>
+            </div>
+        {% endif %}
+
+        {% block content %}
+        <div class="carti-grid">
+            {% if page_obj %}
+                {% for carte in page_obj %}
+                    <div class="carte-card">
+                        {% if carte.imagine %}
+                            <img src="{{ carte.imagine.url }}" alt="{{ carte.titlu }}">
+                        {% else %}
+                            <div class="no-image">📚 Fără imagine</div>
+                        {% endif %}
+                        
+                        <div class="carte-card-body">
+                            <h3><a href="{% url 'detalii_carte' carte.id %}">{{ carte.titlu }}</a></h3>
+                            
+                            <div class="carte-info">
+                                <div class="carte-info-item">
+                                    <span class="label">Autori:</span>
+                                    <span>
+                                        {% for autor in carte.autori.all %}
+                                            {{ autor.nume }} {{ autor.prenume }}{% if not forloop.last %}, {% endif %}
+                                        {% endfor %}
+                                    </span>
+                                </div>
+                                
+                                <div class="carte-info-item">
+                                    <span class="label">Editura:</span>
+                                    <span>{{ carte.id_editura.nume }}</span>
+                                </div>
+                                
+                                <div class="carte-info-item">
+                                    <span class="label">Categorie:</span>
+                                    <span class="categorie">{{ carte.id_categorie.nume }}</span>
+                                </div>
+                                
+                                <div class="carte-info-item">
+                                    <span class="label">Stoc:</span>
+                                    <span class="stoc {% if carte.stoc == 'DISP' %}disponibil{% elif carte.stoc == 'LIMIT' %}limitat{% else %}epuizat{% endif %}">
+                                        {{ carte.get_stoc_display }}
+                                    </span>
+                                </div>
+                                
+                                <div class="carte-info-item">
+                                    <span class="pret">{{ carte.pret }} RON</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no_product">
+                    <p style="color: white"><b>Nu au fost găsite cărți care să corespundă criteriilor de filtrare.</b></p>
+                    <a href="{% url 'lista_carti' %}" class="reset-btn">Reseteaza filtrele</a>
+                </div>
+            {% endif %}
+        </div>
+        {% endblock %}
+
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1{% if querystring %}&{{ querystring }}{% endif %}">« Prima</a>
+                <a href="?page={{ page_obj.previous_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">
+                    ‹ Anterioara
+                </a>
+            {% endif %}
+
+            <span class="current">
+                {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if querystring %}&{{ querystring }}{% endif %}">
+                    Următoarea ›
+                </a>
+                <a href="?page={{ page_obj.paginator.num_pages }}{% if querystring %}&{{ querystring }}{% endif %}">
+                    Ultima »
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

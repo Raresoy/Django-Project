@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ carte.titlu }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        .carte {
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 16px;
+            max-width: 600px;
+        }
+        img { max-width: 100%; border-radius: 8px; margin-top: 10px; }
+        a { text-decoration: none; color: #007bff; }
+    </style>
+</head>
+<body>
+    <a href="{% url 'lista_carti' %}">&larr; Înapoi la lista</a>
+    <div class="carte">
+        <h1>{{ carte.titlu }}</h1>
+        {% if carte.imagine %}
+            <img src="{{ carte.imagine.url }}" alt="{{ carte.titlu }}">
+        {% else %}
+            <p><em>Fără imagine disponibilă</em></p>
+        {% endif %}
+        <p><strong>Pret:</strong> {{ carte.pret }} lei</p>
+        <p><strong>Stoc:</strong> {{ carte.get_stoc_display }}</p>
+        <p><strong>Categorie:</strong> {{ carte.id_categorie.nume }}</p>
+        <p><strong>Editura:</strong> {{ carte.id_editura.nume }}</p>
+        <p><strong>Autori:</strong>
+            {% for autor in carte.autori.all %}
+                {{ autor.prenume }} {{ autor.nume }}{% if not forloop.last %}, {% endif %}
+            {% empty %}
+                -
+            {% endfor %}
+        </p>
+        <p><strong>Data adăugării:</strong> {{ carte.data_adaugarii|date:"d.m.Y H:i" }}</p>
+    </div>
+</body>
+</html>

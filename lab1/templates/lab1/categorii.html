@@ -1,0 +1,159 @@
+{% extends 'lab1/carti_list.html' %}
+
+{% block title %}{{ categorie_curenta.nume }} - READ{% endblock %}
+
+{% block extra_styles %}
+.categorie-stats {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    padding: 1.5rem 2rem;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    margin-bottom: 2rem;
+    display: flex;
+    gap: 2rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.form-group.hidden-field {
+    display: none;
+}
+{% endblock %}
+
+{% block back_link %}
+<a href="{% url 'lista_carti' %}" class="back-link">⬅️ Înapoi la toate cărțile</a>
+{% endblock %}
+
+{% block header_section %}
+<div class="header-section">
+    <h2>📖 {{ categorie_curenta.nume }}</h2>
+    {% if categorie_curenta.descriere %}
+        <p>{{ categorie_curenta.descriere }}</p>
+    {% else %}
+        <p>Explorează colecția noastră de cărți din categoria {{ categorie_curenta.nume }}</p>
+    {% endif %}
+</div>
+
+<div class="categorie-stats">
+    <div class="stat-item">
+        <div class="stat-icon">📚</div>
+        <div class="stat-text">
+            <strong>{{ page_obj.paginator.count }}</strong>
+            <span>{% if page_obj.paginator.count == 1 %}Carte disponibilă{% else %}Cărți disponibile{% endif %}</span>
+        </div>
+    </div>
+    
+    {% if page_obj.paginator.num_pages > 1 %}
+        <div class="stat-item">
+            <div class="stat-icon">📄</div>
+            <div class="stat-text">
+                <strong>Pagina {{ page_obj.number }}/{{ page_obj.paginator.num_pages }}</strong>
+                <span>Navigare</span>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block filter_form %}
+<form method="get" class="filter-form">
+    {% csrf_token %}
+    {{ form.item_pe_pag_initial }}
+    <input type="hidden" name="categorie_fixa" value="{{ categorie_curenta.id }}">
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const initial = document.getElementById('id_item_pe_pag').value;
+        document.getElementById('id_item_pe_pag_initial').value = initial;
+        
+        const categorieField = document.getElementById('id_id_categorie');
+        if (categorieField) {
+            categorieField.value = '{{ categorie_curenta.id }}';
+            categorieField.readOnly = true;
+            const categorieGroup = categorieField.closest('.form-group');
+            if (categorieGroup) {
+                categorieGroup.classList.add('hidden-field');
+            }
+        }
+    });
+
+    function confirmReset(event) {
+        if (!confirm('Ești sigur că vrei să resetezi toate filtrele? Această acțiune va șterge toate filtrele aplicate.')) {
+            event.preventDefault();
+        }
+    }
+    </script>
+    {% if form.non_field_errors %}
+        <div class="error-messages">
+            {% for error in form.non_field_errors %}
+                <p class="error-message">❌ {{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    {% if categorie_error %}
+        <div class="error-messages">
+            <p class="error-message">❌ {{ categorie_error }}</p>
+        </div>
+    {% endif %}
+    
+    <div class="form-grid">
+        <div class="form-group">
+            <label for="id_titlu">🔍 Titlu</label>
+            {{ form.titlu }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_pret_min">💰 Preț minim</label>
+            {{ form.pret_min }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_pret_max">💰 Preț maxim</label>
+            {{ form.pret_max }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_stoc">📦 Stoc</label>
+            {{ form.stoc }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_id_editura">🏢 Editura</label>
+            {{ form.id_editura }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_id_categorie">📂 Categorie</label>
+            {{ form.id_categorie }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_autori">✍️ Autor</label>
+            {{ form.autori }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_data_min">📅 Data adăugării de la</label>
+            {{ form.data_min }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_data_max">📅 Data adăugării până la</label>
+            {{ form.data_max }}
+        </div>
+
+        <div class="form-group">
+            <label for="id_item_pe_pag">📄 Produse pe pagină</label>
+            {{ form.item_pe_pag }}
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit">✨ Aplică filtre</button>
+        <a href="{% url 'categorii' categorie_curenta.nume %}" class="reset-btn" onclick="confirmReset(event)">🔄 Resetează</a>
+    </div>
+</form>
+{% endblock %}
+
+{% block reset_url %}{% url 'categorii' categorie_curenta.nume %}{% endblock %}
